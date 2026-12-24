@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roblox Studio AI</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="app-shell">
+<aside class="sidebar">
+  <div class="brand"><span class="brand-mark">R</span><div><strong>ROBLOX STUDIO AI</strong><small>Assistente de desenvolvimento</small></div></div>
+  <button class="new-chat" id="new-chat">+ Nova conversa</button>
+  <div class="side-label">ESPECIALIDADES</div>
+  <div class="skill">⌘ <span>Programação Luau</span></div><div class="skill">▦ <span>Construção de mapas</span></div>
+  <div class="skill">⚙ <span>Sistemas e mecânicas</span></div><div class="skill">⌕ <span>Correção de bugs</span></div>
+  <div class="skill">◇ <span>Otimização e segurança</span></div>
+  <div class="sidebar-note">Feita para transformar ideias em projetos Roblox bem estruturados.</div>
+  <div class="sidebar-footer">Versão inicial · Conecte sua chave Gemini</div>
+</aside>
+<main class="main">
+  <header class="topbar"><div><span class="status-dot"></span> Especialista Roblox Studio</div><span class="model-label">GEMINI</span></header>
+  <section class="chat-area" id="chat-area">
+    <div class="welcome" id="welcome">
+      <div class="welcome-icon">R</div><p class="eyebrow">SEU DESENVOLVEDOR ROBLOX</p>
+      <h1>O que vamos criar<br>no Roblox Studio?</h1>
+      <p class="welcome-copy">Descreva seu jogo, peça um sistema em Luau, envie um erro ou planeje um mapa. Vou ajudar com arquitetura e implementação.</p>
+      <div class="suggestions">
+        <button class="suggestion" data-prompt="Crie um sistema de combate completo com ataques, defesa e habilidades.">⚔ Criar um sistema de combate</button>
+        <button class="suggestion" data-prompt="Me ajude a construir um mapa de cidade realista no Roblox Studio.">▦ Planejar um mapa</button>
+        <button class="suggestion" data-prompt="Quero aprender a criar meu primeiro sistema em Luau, passo a passo.">⌘ Começar a programar em Luau</button>
+        <button class="suggestion" data-prompt="Vou enviar um erro ou script. Analise e encontre o problema.">⌕ Corrigir um script</button>
+      </div>
+    </div>
+    <div class="messages" id="messages"></div>
+  </section>
+  <form class="composer" id="chat-form">
+    <textarea id="message" rows="1" maxlength="8000" placeholder="Descreva o que você quer criar..." required></textarea>
+    <div class="composer-bottom"><span>Enter para enviar · Shift + Enter para quebrar linha</span><button id="send" type="submit">Enviar <span>↑</span></button></div>
+  </form>
+  <p class="disclaimer">A IA gera orientações e código. Sempre teste os sistemas no Roblox Studio antes de publicar.</p>
+</main>
+</div>
+<script>
+const messagesEl=document.getElementById('messages'),welcomeEl=document.getElementById('welcome'),form=document.getElementById('chat-form'),input=document.getElementById('message'),send=document.getElementById('send');
+function addMessage(role,text){welcomeEl.style.display='none';const item=document.createElement('article');item.className='message '+role;const label=document.createElement('div');label.className='message-label';label.textContent=role==='user'?'VOCÊ':'ROBLOX STUDIO AI';const body=document.createElement('div');body.className='message-body';body.textContent=text;item.append(label,body);messagesEl.appendChild(item);item.scrollIntoView({behavior:'smooth',block:'end'});return body;}
+async function loadHistory(){try{const res=await fetch('/api/history'),data=await res.json();if(data.messages&&data.messages.length){welcomeEl.style.display='none';data.messages.forEach(m=>addMessage(m.role==='user'?'user':'assistant',m.content));}}catch(_){}}
+form.addEventListener('submit',async event=>{event.preventDefault();const message=input.value.trim();if(!message||send.disabled)return;addMessage('user',message);input.value='';input.style.height='auto';send.disabled=true;const pending=addMessage('assistant','Analisando sua solicitação...');try{const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});const data=await res.json();if(!res.ok)throw new Error(data.error||'Falha ao enviar mensagem.');pending.textContent=data.reply;}catch(error){pending.textContent='Erro: '+error.message;}finally{send.disabled=false;input.focus();}});
+input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();form.requestSubmit();}});
+input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,180)+'px';});
+document.querySelectorAll('.suggestion').forEach(button=>button.addEventListener('click',()=>{input.value=button.dataset.prompt;input.focus();input.style.height='auto';input.style.height=input.scrollHeight+'px';}));
+document.getElementById('new-chat').addEventListener('click',async()=>{await fetch('/api/new-chat',{method:'POST'});messagesEl.replaceChildren();welcomeEl.style.display='block';});
+loadHistory();
+</script>
+</body></html>
