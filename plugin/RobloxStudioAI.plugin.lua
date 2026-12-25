@@ -162,6 +162,9 @@ local function executeCommand(command)
         recording = ChangeHistoryService:TryBeginRecording("Roblox Studio AI")
     end)
     local results = {}
+    if not recording then
+        error("O Studio não permitiu iniciar o registro de alterações. Saia do modo Play/Solo e tente novamente.")
+    end
     local ok, err = pcall(function()
         for _, op in ipairs(command.plan.operations) do
             table.insert(results, applyOperation(op))
@@ -171,8 +174,6 @@ local function executeCommand(command)
         pcall(function()
             ChangeHistoryService:FinishRecording(recording, ok and Enum.FinishRecordingOperation.Commit or Enum.FinishRecordingOperation.Cancel)
         end)
-    else
-        ChangeHistoryService:SetWaypoint("Roblox Studio AI")
     end
     lastCommand = command.command_id
     request("POST", "/api/studio/commands/" .. command.command_id .. "/result", {
