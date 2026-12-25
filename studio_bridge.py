@@ -20,13 +20,13 @@ ALLOWED_CLASSES = {
 ALLOWED_PROPERTIES = {
     "Name", "Anchored", "CanCollide", "CanTouch", "CanQuery", "Transparency",
     "Reflectance", "Material", "Color", "Size", "Position", "Orientation",
-    "CFrame", "Shape", "BrickColor", "TopSurface", "BottomSurface",
+    "Shape", "TopSurface", "BottomSurface",
     "BackgroundColor3", "BackgroundTransparency", "BorderSizePixel",
     "Text", "TextColor3", "TextSize", "TextScaled", "TextWrapped",
     "Font", "TextXAlignment", "TextYAlignment", "Visible", "Active",
     "Selectable", "Size", "Position", "AnchorPoint", "LayoutOrder",
     "Rotation", "ZIndex", "AutomaticSize", "ClipsDescendants",
-    "CornerRadius", "Thickness", "Enabled", "Brightness", "Range",
+    "Thickness", "Enabled", "Brightness", "Range",
     "Angle", "Face", "LightColor"
 }
 
