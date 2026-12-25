@@ -95,7 +95,8 @@ def chat():
             plan_info = {
                 "id": plan_id,
                 "summary": validated_plan["summary"],
-                "operation_count": len(validated_plan["operations"])
+                "operation_count": len(validated_plan["operations"]),
+                "operations": validated_plan["operations"]
             }
             response += "\n\nPreparei um plano de alterações para o Roblox Studio. Revise e aprove antes de executar."
     except EnvironmentError as exc:
