@@ -50,12 +50,15 @@ def validate_plan(plan):
             raise ValueError("Operação inválida.")
         kind = op.get("op")
         path = op.get("path", "")
-        if not isinstance(path, str) or len(path) > 500 or path.startswith("/") or ".." in path.split("/"):
+        if (not isinstance(path, str) or len(path) > 500 or path.startswith("/")
+                or "\\" in path or ".." in path.split("/")
+                or any(part == "" for part in path.split("/") if path)):
             raise ValueError("Caminho de objeto inválido.")
         if kind == "create":
             cls = op.get("class_name")
             name = op.get("name")
-            if cls not in ALLOWED_CLASSES or not isinstance(name, str) or not name or len(name) > 100:
+            if (cls not in ALLOWED_CLASSES or not isinstance(name, str) or not name
+                    or len(name) > 100 or "/" in name or "\\" in name):
                 raise ValueError("Classe ou nome não permitido para criação.")
             props = op.get("properties", {})
             if not isinstance(props, dict) or len(props) > 25 or any(k not in ALLOWED_PROPERTIES for k in props):
