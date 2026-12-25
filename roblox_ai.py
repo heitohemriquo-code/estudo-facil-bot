@@ -55,20 +55,22 @@ LIMITES DE SEGURANÇA
 - Se o snapshot não contiver informação suficiente, peça uma nova análise pelo plugin.
 """
 
-PLAN_PATTERN = re.compile(r"<STUDIO_PLAN>\s*(\{.*?\})\s*</STUDIO_PLAN>", re.DOTALL)
+PLAN_PATTERN = re.compile(r"<STUDIO_PLAN>(.*?)</STUDIO_PLAN>", re.DOTALL)
 
 def extract_studio_plan(response_text):
-    match = PLAN_PATTERN.search(response_text or "")
+    text = response_text or ""
+    match = PLAN_PATTERN.search(text)
     if not match:
-        return None, (response_text or "").strip()
+        return None, text.strip()
+    block = match.group(1).strip()
     try:
-        plan = json.loads(match.group(1))
-        if not isinstance(plan, dict) or not isinstance(plan.get("operations"), list):
-            return None, (response_text or "").replace(match.group(0), "").strip()
-        clean_text = (response_text or "").replace(match.group(0), "").strip()
+        plan, end = json.JSONDecoder().raw_decode(block)
+        if block[end:].strip() or not isinstance(plan, dict) or not isinstance(plan.get("operations"), list):
+            raise ValueError("Estrutura do plano inválida.")
+        clean_text = (text[:match.start()] + text[match.end():]).strip()
         return plan, clean_text
-    except json.JSONDecodeError:
-        clean_text = (response_text or "").replace(match.group(0), "").strip()
+    except (json.JSONDecodeError, ValueError):
+        clean_text = (text[:match.start()] + text[match.end():]).strip()
         return None, clean_text
 
 def answer_roblox_question(message, history, studio_snapshot=None):
