@@ -42,6 +42,7 @@ local token = plugin:GetSetting("BridgeToken") or ""
 tokenBox.Text = token
 local connected = false
 local busy = false
+local polling = false
 local lastCommand = nil
 
 local function request(method, path, body)
@@ -225,7 +226,10 @@ connectButton.MouseButton1Click:Connect(function()
     status.Text = "Conectado ao servidor local."
     local sent, err = pcall(sendSnapshot)
     if not sent then status.Text = "Conectado, mas falhou ao analisar: " .. tostring(err) end
-    task.spawn(poll)
+    if not polling then
+        polling = true
+        task.spawn(function() poll(); polling = false end)
+    end
 end)
 
 refreshButton.MouseButton1Click:Connect(function()
