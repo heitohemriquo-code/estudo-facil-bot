@@ -25,7 +25,7 @@ ALLOWED_PROPERTIES = {
     "Text", "TextColor3", "TextSize", "TextScaled", "TextWrapped",
     "Font", "TextXAlignment", "TextYAlignment", "Visible", "Active",
     "Selectable", "Size", "Position", "AnchorPoint", "LayoutOrder",
-    "Rotation", "ZIndex", "AutomaticSize", " ClipsDescendants",
+    "Rotation", "ZIndex", "AutomaticSize", "ClipsDescendants",
     "CornerRadius", "Thickness", "Enabled", "Brightness", "Range",
     "Angle", "Face", "LightColor"
 }
