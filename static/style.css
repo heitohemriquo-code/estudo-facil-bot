@@ -5,3 +5,7 @@
 .approval-box p{margin:0 0 12px;color:#c8c5e8;font-size:12px;line-height:1.5}
 .approve-button{background:#6554ed;color:white;border:0;border-radius:8px;padding:11px 14px;font-weight:700;font-size:12px;cursor:pointer}
 .approve-button:disabled{opacity:.65;cursor:wait}
+
+.approval-box details{margin:0 0 13px;color:#cbd2df;font-size:12px}
+.approval-box details summary{cursor:pointer;color:#b9b1ff;padding:5px 0}
+.approval-box pre{max-height:320px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#0c1018;border:1px solid #2b3142;border-radius:7px;padding:10px;color:#d7dfec;font:11px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
