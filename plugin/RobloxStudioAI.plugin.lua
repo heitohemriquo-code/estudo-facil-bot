@@ -163,7 +163,15 @@ local function executeCommand(command)
     end)
     local results = {}
     if not recording then
-        error("O Studio não permitiu iniciar o registro de alterações. Saia do modo Play/Solo e tente novamente.")
+        local message = "O Studio não permitiu iniciar o registro de alterações. Saia do modo Play/Solo e tente novamente."
+        lastCommand = command.command_id
+        request("POST", "/api/studio/commands/" .. command.command_id .. "/result", {
+            success = false,
+            results = {},
+            error = message
+        })
+        status.Text = message
+        return
     end
     local ok, err = pcall(function()
         for _, op in ipairs(command.plan.operations) do
@@ -179,7 +187,7 @@ local function executeCommand(command)
     request("POST", "/api/studio/commands/" .. command.command_id .. "/result", {
         success = ok,
         results = results,
-        error = ok and nil or tostring(err)
+        error = ok and "" or tostring(err)
     })
     if ok then
         status.Text = "Conectado · alterações aplicadas"
